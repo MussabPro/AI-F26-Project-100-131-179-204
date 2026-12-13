@@ -29,3 +29,22 @@
 1. **Interactive HTML quiz & email reply:** Compiles the validated quiz data into a self-contained HTML webpage featuring an interactive timed quiz (per-question countdown timer, progress tracker, automatic scoring, and answer review) and emails that `.html` file back to the sender via the Gmail API.
 2. **Live local web interface:** Runs a local Flask web dashboard on `localhost` that shows real-time agent status as emails arrive, PDFs are parsed, quizzes are generated, and replies are sent.
 3. **Local storage & CSV record keeping:** Saves downloaded PDFs and generated HTML quizzes locally inside `.gitignore`-excluded folders so private credentials, tokens, attachments, and generated quiz files are never committed, while logging non-sensitive student quiz records (student identifier/name, quiz topic, question count, timer setting, timestamp, and status) into a tracked `students.csv` file in the repository.
+
+## Plan
+
+| Milestone | Goal | Owner |
+|---|---|---|
+| 1 | Gmail API polling, PDF attachment download, text extraction with `pypdf`, and email replies | Ali Hussnain |
+| 2 | Email parameter parser with defaults, system prompt design, and OpenRouter (OpenAI SDK) flow | Mussab |
+| 3 | Interactive timed HTML quiz builder, `.gitignore` storage rules, and `students.csv` logging | Teham Farooq |
+| 4 | Local Flask web server showing live workflow states and recent quiz activity | Muhammad Haseeb |
+| 5 | End-to-end integration, README, fresh-clone testing, and five-minute demo practice | Everyone |
+
+## Risks
+
+| What could go wrong | What we will do about it |
+|---|---|
+| Free OpenRouter model hits a rate limit or returns malformed JSON | Validate the JSON schema automatically, retry once, and keep a secondary free OpenRouter model configured as a fallback |
+| Sender omits quiz parameters or attaches a missing/unreadable PDF | Fall back to default quiz settings (10 questions, 30s per question) and reply with clear instructions when a PDF cannot be read |
+| Slow internet or Gmail OAuth hiccup during the five-minute class demo | Refresh OAuth tokens before the demo and include a `--demo` local sample trigger so the full pipeline and dashboard can be shown |
+| Generated files, tokens, or private emails accidentally enter Git | Ignore `.env`, `credentials.json`, `token.json`, `downloads/`, and `quizzes/` in `.gitignore`, committing only non-private records |
