@@ -70,8 +70,7 @@ flowchart TD
 | Live workflow web server | Flask, bound to `127.0.0.1` |
 | Quiz output | Self-contained HTML, CSS, and JavaScript template |
 | Records and configuration | Python `csv` module or Pandas for `students.csv`; `python-dotenv` for local secrets |
->>>>>>> main
-<<<<<<< HEAD
+
 ## Plan
 
 | Milestone | Goal | Owner |
@@ -90,4 +89,3 @@ flowchart TD
 | Sender omits quiz parameters or attaches a missing/unreadable PDF | Fall back to default quiz settings (10 questions, 30s per question) and reply with clear instructions when a PDF cannot be read |
 | Slow internet or Gmail OAuth hiccup during the five-minute class demo | Refresh OAuth tokens before the demo and include a `--demo` local sample trigger so the full pipeline and dashboard can be shown |
 | Generated files, tokens, or private emails accidentally enter Git | Ignore `.env`, `credentials.json`, `token.json`, `downloads/`, and `quizzes/` in `.gitignore`, committing only non-private records |
-=======
