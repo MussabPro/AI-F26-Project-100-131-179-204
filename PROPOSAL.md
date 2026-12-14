@@ -30,6 +30,7 @@
 2. **Live local web interface:** Runs a local Flask web dashboard on `localhost` that shows real-time agent status as emails arrive, PDFs are parsed, quizzes are generated, and replies are sent.
 3. **Local storage & CSV record keeping:** Saves downloaded PDFs and generated HTML quizzes locally inside `.gitignore`-excluded folders so private credentials, tokens, attachments, and generated quiz files are never committed, while logging non-sensitive student quiz records (student identifier/name, quiz topic, question count, timer setting, timestamp, and status) into a tracked `students.csv` file in the repository.
 
+<<<<<<< HEAD
 ## Plan
 
 | Milestone | Goal | Owner |
@@ -48,3 +49,44 @@
 | Sender omits quiz parameters or attaches a missing/unreadable PDF | Fall back to default quiz settings (10 questions, 30s per question) and reply with clear instructions when a PDF cannot be read |
 | Slow internet or Gmail OAuth hiccup during the five-minute class demo | Refresh OAuth tokens before the demo and include a `--demo` local sample trigger so the full pipeline and dashboard can be shown |
 | Generated files, tokens, or private emails accidentally enter Git | Ignore `.env`, `credentials.json`, `token.json`, `downloads/`, and `quizzes/` in `.gitignore`, committing only non-private records |
+=======
+### Diagram
+
+```mermaid
+flowchart TD
+    A["Start local server and Gmail polling loop"] --> B["Dashboard status: Waiting for email"]
+    B --> C{"Unread email with trigger subject?"}
+    C -- "No" --> B
+    C -- "Yes" --> D["Perceive: fetch email body and attachment via Gmail API"]
+    D --> E["Update web dashboard: Email received"]
+    E --> F{"Valid readable PDF attached?"}
+    F -- "No" --> G["Act: email helpful error message to sender"]
+    G --> B
+    F -- "Yes" --> H["Extract PDF text and parse email parameters"]
+    H --> I{"Custom parameters provided?"}
+    I -- "Yes" --> J["Use requested question count and time per question"]
+    I -- "No" --> K["Apply defaults: 10 questions, 30s per question"]
+    J --> L["Update web dashboard: Generating quiz"]
+    K --> L
+    L --> M["Decide: send system prompt + PDF text to OpenRouter via OpenAI SDK"]
+    M --> N{"Valid quiz JSON returned?"}
+    N -- "No" --> O["Retry or switch fallback free model"]
+    O --> M
+    N -- "Yes" --> P["Act: build interactive timed HTML quiz file"]
+    P --> Q["Save HTML and PDF locally in gitignored folders"]
+    Q --> R["Email generated HTML quiz back to sender via Gmail API"]
+    R --> S["Append quiz record to tracked students.csv and update dashboard"]
+    S --> B
+```
+
+## Tools and Libraries
+
+| Need | What we will use |
+| --- | --- |
+| Fetching and sending emails | Gmail API (`google-api-python-client`, `google-auth-oauthlib`) |
+| Reading PDF attachments | `pypdf` |
+| Decision making and LLM calls | OpenAI Python SDK configured for OpenRouter free models with a custom system prompt |
+| Live workflow web server | Flask, bound to `127.0.0.1` |
+| Quiz output | Self-contained HTML, CSS, and JavaScript template |
+| Records and configuration | Python `csv` module or Pandas for `students.csv`; `python-dotenv` for local secrets |
+>>>>>>> main
