@@ -71,6 +71,26 @@ flowchart TD
 | Quiz output | Self-contained HTML, CSS, and JavaScript template |
 | Records and configuration | Python `csv` module or Pandas for `students.csv`; `python-dotenv` for local secrets |
 
+
+**How to run it:**
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env
+# Add your free OpenRouter API key to .env and place local Gmail OAuth credentials.json in the root folder
+python main.py
+# Open http://127.0.0.1:5000 in a browser to watch the live workflow dashboard
+```
+
+## Constraints Check
+
+- [x] Runs from a Python script on a local computer
+- [x] Does not use n8n, Zapier, GitHub Actions or a hosting service
+- [x] Setup steps will be in the README and `requirements.txt` is included
+- [x] No API keys or private details are committed (`.env`, OAuth tokens, PDFs, and generated HTML files are in `.gitignore`; `.env.example` and `students.csv` are included)
+- [x] Can be shown working in about five minutes
+
+
 ## Plan
 
 | Milestone | Goal | Owner |
