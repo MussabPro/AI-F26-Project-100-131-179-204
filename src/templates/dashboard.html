@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnShift — Workflow Canvas</title>
+  <style>
+    :root {
+      --page-bg: #f6f6f6;
+      --canvas-bg: #ededed;
+      --surface: #ffffff;
+      --surface-alt: #f4f4f4;
+      --ink: #111111;
+      --muted: #616161;
+      --subtle: #8a8a8a;
+      --border: #d8d8d8;
+      --wire: #bdbdbd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--page-bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Minimal Toolbar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      background: var(--ink);
+      color: var(--surface);
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .pill.solid {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink);
+      display: inline-block;
+    }
+    .pill.solid .dot { background: var(--surface); }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    select, button {
+      font: inherit;
+      font-size: 0.84rem;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    button.run-btn {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.run-btn:hover { background: #2b2b2b; }
+    button.run-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 24px 44px;
+      display: grid;
+      gap: 18px;
+    }
+
+    /* n8n Grid-Mesh Workflow Canvas (100% solid colors + crisp SVG vector mesh) */
+    .canvas-shell {
+      position: relative;
+      background-color: var(--canvas-bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M24 0H0v24' fill='none' stroke='%23dcdcdc' stroke-width='1'/%3E%3C/svg%3E");
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px 30px;
+      overflow-x: auto;
+    }
+    .canvas-hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .hud-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-chip strong { color: var(--ink); font-weight: 600; }
+
+    /* Horizontal n8n Node Flow */
+    .flow-track {
+      min-width: 920px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 12px 8px 6px;
+    }
+    .node-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 150px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .node-box {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+    .node-col.active .node-box {
+      border: 2.5px solid var(--ink);
+    }
+    .node-col.done .node-box {
+      border-color: #777777;
+    }
+
+    /* n8n Input / Output Connection Ports */
+    .port {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      background: var(--surface);
+      border: 2px solid #8c8c8c;
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+    .port.in { left: -6px; }
+    .port.out { right: -6px; }
+    .node-col.active .port,
+    .node-col.done .port {
+      border-color: var(--ink);
+      background: var(--ink);
+    }
+
+    /* Corner Status / Trigger Badge on Node */
+    .node-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    .node-col.active .node-badge {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .node-title {
+      margin-top: 11px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .node-sub {
+      margin-top: 2px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      max-width: 144px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Wire Connector Between Nodes */
+    .wire {
+      flex: 1;
+      min-width: 42px;
+      max-width: 84px;
+      height: 88px;
+      display: flex;
+      align-items: center;
+    }
+    .wire-line {
+      position: relative;
+      width: 100%;
+      height: 2px;
+      background: var(--wire);
+    }
+    .wire-line::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: -4px;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 7px solid var(--wire);
+    }
+    .wire.active .wire-line { background: var(--ink); }
+    .wire.active .wire-line::after { border-left-color: var(--ink); }
+
+    /* Attached Sub-Node under AI Model (OpenRouter -> Local Ollama Failsafe) */
+    .sub-branch {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 176px;
+    }
+    .sub-stem {
+      width: 1.5px;
+      height: 14px;
+      background: #9e9e9e;
+    }
+    .sub-cards {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      width: 100%;
+      display: grid;
+      gap: 5px;
+      text-align: left;
+    }
+    .engine-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.71rem;
+      padding: 3px 6px;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+    .engine-row.selected {
+      background: var(--ink);
+      color: var(--surface);
+      font-weight: 600;
+    }
+
+    /* Lower Panels */
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .grid-two { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .panel h2 {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+    .kv-list {
+      display: grid;
+      gap: 9px;
+      font-size: 0.86rem;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #ececec;
+    }
+    .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .kv-row span { color: var(--muted); }
+    .kv-row strong { font-weight: 600; text-align: right; word-break: break-word; }
+
+    .log-feed {
+      height: 215px;
+      overflow-y: auto;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.79rem;
+      display: grid;
+      gap: 5px;
+      align-content: start;
+    }
+    .log-line { color: #2b2b2b; }
+    .log-line.err { color: var(--ink); font-weight: 700; text-decoration: underline; }
+    .log-line.ok { color: var(--ink); font-weight: 600; }
+    .log-time { color: var(--subtle); margin-right: 6px; }
+
+    /* Records Table */
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid #eaeaea;
+    }
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+    a.clean-link {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .status-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .status-tag.sent {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">LS</span>
+      <span class="brand-title">LearnShift Workflow</span>
+      <span id="live-pill" class="pill solid"><span class="dot"></span><span id="live-pill-text">Polling</span></span>
+    </div>
+
+    <div class="toolbar-right">
+      <span class="pill" id="poll-timer-pill">Next poll: 20s / 20s</span>
+      <select id="demo-pdf" aria-label="Select test PDF"></select>
+      <button id="demo-btn" class="run-btn" type="button">Execute Test</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- n8n Grid-Mesh Workflow Board -->
+    <section class="canvas-shell" aria-label="Workflow Node Canvas">
+      <div class="canvas-hud">
+        <div class="hud-group">
+          <div class="hud-chip">Trigger Subject: <strong id="hud-subject">LearnShift Quiz</strong></div>
+          <div class="hud-chip">Failsafe Timeout: <strong id="hud-timeout">&gt;20s → Local Llama 3.2</strong></div>
+        </div>
+        <div class="hud-group">
+          <div class="hud-chip">Last Gmail Check: <strong id="hud-last-poll">—</strong></div>
+          <div class="hud-chip">Polling Interval: <strong id="hud-interval">20s</strong></div>
+        </div>
+      </div>
+
+      <div class="flow-track">
+        <!-- Node 1: Gmail Trigger (Receive Email) -->
+        <div class="node-col" id="node-receive">
+          <div class="node-box">
+            <span class="node-badge" id="badge-receive">TRIGGER</span>
+            <!-- Minimal Monochrome Gmail Envelope M Logo -->
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+              <path d="M2 7l10 7 10-7"></path>
+              <path d="M6 17V9.8"></path>
+              <path d="M18 17V9.8"></path>
+            </svg>
+            <span class="port out"></span>
+          </div>
+          <div class="node-title">Receive Email</div>
+          <div class="node-sub" id="sub-receive">Gmail • Next: 20s</div>
+        </div>
+
+        <div class="wire" id="wire-1"><div class="wire-line"></div></div>
+
+        <!-- Node 2: Extract PDF & Settings -->
+        <div class="node-col" id="node-extract">
+          <div class="node-box">
+            <span class="port in"></span>
+            <span class="node-badge" id="badge-extract">PDF</span>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="13" y2="17"></line>
+            </svg>
+            <span class="port out"></span>
+          </div>
+          <div class="node-title">Read PDF &amp; Params</div>
+          <div class="node-sub" id="sub-extract">pypdf • 10 Qs / 30s</div>
+        </div>
+
+        <div class="wire" id="wire-2"><div class="wire-line"></div></div>
+
+        <!-- Node 3: AI Quiz Agent (OpenRouter + Local Ollama Llama 3.2 Failsafe) -->
+        <div class="node-col" id="node-ai">
+          <div class="node-box">
+            <span class="port in"></span>
+            <span class="node-badge" id="badge-ai">AI</span>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+              <rect x="9" y="9" width="6" height="6"></rect>
+              <line x1="9" y1="1" x2="9" y2="4"></line>
+              <line x1="15" y1="1" x2="15" y2="4"></line>
+              <line x1="9" y1="20" x2="9" y2="23"></line>
+              <line x1="15" y1="20" x2="15" y2="23"></line>
+              <line x1="20" y1="9" x2="23" y2="9"></line>
+              <line x1="20" y1="14" x2="23" y2="14"></line>
+              <line x1="1" y1="9" x2="4" y2="9"></line>
+              <line x1="1" y1="14" x2="4" y2="14"></line>
+            </svg>
+            <span class="port out"></span>
+          </div>
+          <div class="node-title">AI Quiz Agent</div>
+          <div class="node-sub" id="sub-ai">OpenRouter / Ollama</div>
+
+          <!-- Attached Model Providers Sub-Block -->
+          <div class="sub-branch">
+            <div class="sub-stem"></div>
+            <div class="sub-cards">
+              <div class="engine-row" id="eng-openrouter">
+                <span>1. OpenRouter</span>
+                <span id="eng-or-tag">:free</span>
+              </div>
+              <div class="engine-row" id="eng-ollama">
+                <span>2. Local Ollama</span>
+                <span>llama3.2</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wire" id="wire-3"><div class="wire-line"></div></div>
+
+        <!-- Node 4: Build Timed HTML Quiz & Log CSV -->
+        <div class="node-col" id="node-build">
+          <div class="node-box">
+            <span class="port in"></span>
+            <span class="node-badge" id="badge-build">HTML</span>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+              <line x1="14" y1="4" x2="10" y2="20"></line>
+            </svg>
+            <span class="port out"></span>
+          </div>
+          <div class="node-title">Build Quiz &amp; Log</div>
+          <div class="node-sub" id="sub-build">HTML + students.csv</div>
+        </div>
+
+        <div class="wire" id="wire-4"><div class="wire-line"></div></div>
+
+        <!-- Node 5: Send Email Reply via Gmail -->
+        <div class="node-col" id="node-send">
+          <div class="node-box">
+            <span class="port in"></span>
+            <span class="node-badge" id="badge-send">GMAIL</span>
+            <!-- Gmail Reply / Send Icon -->
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </div>
+          <div class="node-title">Send Email</div>
+          <div class="node-sub" id="sub-send">Reply with .html</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Execution Inspector + Instant Log -->
+    <div class="grid-two">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Node Execution Details</h2>
+          <span class="pill" id="detail-stage">Idle</span>
+        </div>
+        <div class="kv-list">
+          <div class="kv-row"><span>Sender / Student</span><strong id="kv-student">—</strong></div>
+          <div class="kv-row"><span>Attached PDF</span><strong id="kv-pdf">—</strong></div>
+          <div class="kv-row"><span>Quiz Parameters</span><strong id="kv-params">10 Qs • 30s</strong></div>
+          <div class="kv-row"><span>Active AI Model</span><strong id="kv-model">—</strong></div>
+          <div class="kv-row"><span>Generated Quiz File</span><strong id="kv-quiz">—</strong></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Execution Log</h2>
+          <span class="pill" id="log-count">0 events</span>
+        </div>
+        <div class="log-feed" id="log-box"></div>
+      </section>
+    </div>
+
+    <!-- students.csv Activity Table -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Recorded Quizzes (<code>students.csv</code>)</h2>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Student</th>
+              <th>Quiz Topic</th>
+              <th>Questions</th>
+              <th>Timer</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="records-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const pdfSelect = document.getElementById("demo-pdf");
+    let pdfOptionsLoaded = false;
+    let pollIntervalSec = 20;
+    let countdownSec = 0;
+    let gmailConnected = false;
+    let currentStage = "waiting";
+
+    const stageOrder = ["received", "extracting", "generating", "building", "replying"];
+    const nodeIds = ["node-receive", "node-extract", "node-ai", "node-build", "node-send"];
+    const wireIds = ["wire-1", "wire-2", "wire-3", "wire-4"];
+
+    function updateCountdownDisplay() {
+      const pill = document.getElementById("poll-timer-pill");
+      const subReceive = document.getElementById("sub-receive");
+      if (!gmailConnected) {
+        pill.textContent = `Poll interval: ${pollIntervalSec}s (Test Mode)`;
+        if (currentStage === "waiting") subReceive.textContent = "Gmail • Standby";
+        return;
+      }
+      if (currentStage !== "waiting") {
+        pill.textContent = "Executing workflow...";
+        return;
+      }
+      pill.textContent = `Next poll: ${countdownSec}s / ${pollIntervalSec}s`;
+      subReceive.textContent = `Gmail • Next in ${countdownSec}s`;
+    }
+
+    // Smooth 1-second local ticker between server syncs
+    setInterval(() => {
+      if (gmailConnected && currentStage === "waiting" && countdownSec > 0) {
+        countdownSec -= 1;
+        updateCountdownDisplay();
+      }
+    }, 1000);
+
+    function applyCanvasStates(stage, job) {
+      nodeIds.forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.remove("active", "done");
+      });
+      wireIds.forEach((id) => document.getElementById(id).classList.remove("active"));
+
+      if (stage === "waiting") {
+        document.getElementById("node-receive").classList.add("active");
+        if (job && (job.last_result === "sent" || job.last_result === "demo_generated")) {
+          nodeIds.slice(1).forEach((id) => document.getElementById(id).classList.add("done"));
+          wireIds.forEach((id) => document.getElementById(id).classList.add("active"));
+        }
+        return;
+      }
+
+      const activeIdx = stageOrder.indexOf(stage);
+      if (activeIdx >= 0) {
+        nodeIds.forEach((id, idx) => {
+          if (idx < activeIdx) document.getElementById(id).classList.add("done");
+          else if (idx === activeIdx) document.getElementById(id).classList.add("active");
+        });
+        wireIds.forEach((id, idx) => {
+          if (idx < activeIdx) document.getElementById(id).classList.add("active");
+        });
+      }
+    }
+
+    async function refreshDashboard() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        const st = data.state;
+        const job = st.active_job || {};
+
+        currentStage = st.stage;
+        gmailConnected = Boolean(st.gmail_ready);
+        pollIntervalSec = st.poll_interval || 20;
+        countdownSec = st.seconds_until_next_poll ?? 0;
+
+        document.getElementById("live-pill-text").textContent =
+          st.stage === "waiting" ? (gmailConnected ? "Polling Inbox" : "Standby") : st.stage_label;
+        document.getElementById("detail-stage").textContent = st.stage_label || st.stage;
+        document.getElementById("hud-subject").textContent = st.trigger_subject;
+        document.getElementById("hud-timeout").textContent = `>${st.timeout_seconds}s → ${st.failsafe_model}`;
+        document.getElementById("hud-last-poll").textContent = st.last_poll_time || "—";
+        document.getElementById("hud-interval").textContent = `${pollIntervalSec}s`;
+
+        updateCountdownDisplay();
+        applyCanvasStates(st.stage, job);
+
+        // Node subtitles
+        if (st.stage !== "waiting") {
+          document.getElementById("sub-receive").textContent = job.student ? `From: ${job.student}` : "Email Triggered";
+        }
+        document.getElementById("sub-extract").textContent =
+          job.questions ? `${job.questions} Qs • ${job.time_per_question}s` : "pypdf • 10 Qs / 30s";
+        document.getElementById("sub-ai").textContent = job.model || `${st.primary_model}`;
+        document.getElementById("sub-build").textContent = job.quiz_file ? "Compiled .html" : "HTML + students.csv";
+        document.getElementById("sub-send").textContent =
+          job.last_result === "sent" ? "Sent via Gmail" : "Reply with .html";
+
+        // Highlight active AI provider row (OpenRouter vs Local Ollama Llama 3.2)
+        const orRow = document.getElementById("eng-openrouter");
+        const olRow = document.getElementById("eng-ollama");
+        orRow.classList.toggle("selected", job.provider === "openrouter" || (!job.provider && st.stage === "generating"));
+        olRow.classList.toggle("selected", job.provider === "ollama");
+
+        // Inspector fields
+        document.getElementById("kv-student").textContent = job.student || "—";
+        document.getElementById("kv-pdf").textContent = job.pdf_name || "—";
+        document.getElementById("kv-params").textContent =
+          job.questions ? `${job.questions} Qs • ${job.time_per_question}s per Q` : "10 Qs • 30s (default)";
+        document.getElementById("kv-model").textContent = job.model || "—";
+
+        const quizCell = document.getElementById("kv-quiz");
+        quizCell.innerHTML = "";
+        if (job.quiz_file) {
+          const link = document.createElement("a");
+          link.className = "clean-link";
+          link.href = `/quizzes/${encodeURIComponent(job.quiz_file)}`;
+          link.target = "_blank";
+          link.textContent = "Open Quiz HTML ↗";
+          quizCell.appendChild(link);
+        } else {
+          quizCell.textContent = "—";
+        }
+
+        if (!pdfOptionsLoaded && Array.isArray(data.sample_pdfs)) {
+          pdfSelect.innerHTML = "";
+          data.sample_pdfs.forEach((name) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            pdfSelect.appendChild(opt);
+          });
+          pdfOptionsLoaded = data.sample_pdfs.length > 0;
+        }
+
+        const logs = st.logs || [];
+        document.getElementById("log-count").textContent = `${logs.length} events`;
+        const logBox = document.getElementById("log-box");
+        logBox.innerHTML = "";
+        logs.slice().reverse().forEach((entry) => {
+          const row = document.createElement("div");
+          row.className = "log-line" + (entry.level === "error" ? " err" : (entry.level === "success" ? " ok" : ""));
+          const t = document.createElement("span");
+          t.className = "log-time";
+          t.textContent = entry.time;
+          row.append(t, document.createTextNode(entry.message));
+          logBox.appendChild(row);
+        });
+
+        const tbody = document.getElementById("records-body");
+        tbody.innerHTML = "";
+        (data.records || []).forEach((r) => {
+          const tr = document.createElement("tr");
+          [r.timestamp, r.student, r.topic, r.questions, `${r.time_per_question}s`].forEach((val) => {
+            const td = document.createElement("td");
+            td.textContent = val || "";
+            tr.appendChild(td);
+          });
+          const statusTd = document.createElement("td");
+          const tag = document.createElement("span");
+          tag.className = "status-tag" + (r.status === "sent" ? " sent" : "");
+          tag.textContent = r.status || "";
+          statusTd.appendChild(tag);
+          tr.appendChild(statusTd);
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error("Status refresh failed:", err);
+      }
+    }
+
+    document.getElementById("demo-btn").addEventListener("click", async () => {
+      const btn = document.getElementById("demo-btn");
+      btn.disabled = true;
+      try {
+        await fetch("/api/demo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pdf_name: pdfSelect.value }),
+        });
+        await refreshDashboard();
+      } finally {
+        setTimeout(() => { btn.disabled = false; }, 1200);
+      }
+    });
+
+    refreshDashboard();
+    setInterval(refreshDashboard, 1500);
+  </script>
+</body>
+</html>
