@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__QUIZ_TITLE__ — LearnShift</title>
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --surface-alt: #f0f0f0;
+      --ink: #111111;
+      --muted: #616161;
+      --border: #d8d8d8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 32px 16px 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.55rem; letter-spacing: -0.015em; }
+    h2 { margin: 0 0 18px; font-size: 1.18rem; font-weight: 600; }
+    p.meta { color: var(--muted); margin: 0 0 20px; font-size: 0.93rem; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0 24px;
+    }
+    .stat-box {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 9px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .stat-box strong { display: block; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+    .stat-box span { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink);
+      color: var(--card);
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #2b2b2b; }
+    .btn:focus-visible, .option-btn:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .timer {
+      font-variant-numeric: tabular-nums;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .timer.urgent {
+      background: var(--ink);
+      color: var(--card);
+      border-color: var(--ink);
+    }
+    .progress-track {
+      height: 6px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--ink);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .options-list { display: grid; gap: 10px; margin: 18px 0 22px; }
+    .option-btn {
+      text-align: left;
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .option-btn:hover { border-color: var(--ink); }
+    .option-btn.selected {
+      border-color: var(--ink);
+      background: var(--surface-alt);
+      font-weight: 600;
+    }
+    .opt-key {
+      min-width: 25px;
+      height: 25px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .option-btn.selected .opt-key {
+      background: var(--ink);
+      color: var(--card);
+      border-color: var(--ink);
+    }
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 12px;
+      background: var(--card);
+    }
+    .pill-ok {
+      background: var(--ink);
+      color: var(--card);
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .pill-err {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      padding: 2px 9px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .explanation { margin-top: 9px; font-size: 0.89rem; color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- Start Screen -->
+    <section id="start-screen" class="card">
+      <span class="badge">LearnShift Practice Quiz</span>
+      <h1 id="quiz-title"></h1>
+      <p class="meta" id="quiz-subtitle"></p>
+      <div class="stats-grid">
+        <div class="stat-box"><strong id="stat-q">0</strong><span>Questions</span></div>
+        <div class="stat-box"><strong id="stat-t">0s</strong><span>Per Question</span></div>
+        <div class="stat-box"><strong id="stat-total">0m</strong><span>Total Time</span></div>
+      </div>
+      <button id="start-btn" class="btn" type="button">Start Timed Quiz</button>
+    </section>
+
+    <!-- Active Question Screen -->
+    <section id="quiz-screen" class="card hidden" aria-live="polite">
+      <div class="topbar">
+        <span id="progress-label">Question 1</span>
+        <span id="timer-badge" class="timer">30s</span>
+      </div>
+      <div class="progress-track"><div id="progress-bar" class="progress-fill"></div></div>
+      <h2 id="question-text"></h2>
+      <div id="options-box" class="options-list"></div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button id="next-btn" class="btn" type="button" disabled>Next Question</button>
+      </div>
+    </section>
+
+    <!-- Results & Review Screen -->
+    <section id="result-screen" class="card hidden">
+      <span class="badge">Results Summary</span>
+      <h1 id="score-heading"></h1>
+      <p class="meta" id="score-summary"></p>
+      <button id="retry-btn" class="btn" type="button">Retake Quiz</button>
+      <div id="review-list" style="margin-top: 22px;"></div>
+    </section>
+  </main>
+
+  <script>
+    const QUIZ = __QUIZ_JSON__;
+    const letters = ["A", "B", "C", "D"];
+
+    let currentIdx = 0;
+    let selectedChoice = null;
+    let userAnswers = [];
+    let secondsLeft = QUIZ.time_per_question;
+    let timerHandle = null;
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const nextBtn = document.getElementById("next-btn");
+    const timerBadge = document.getElementById("timer-badge");
+
+    document.getElementById("quiz-title").textContent = QUIZ.title;
+    document.getElementById("quiz-subtitle").textContent =
+      `Prepared for ${QUIZ.student_name} • Focus: ${QUIZ.focus || "General Lecture Review"}`;
+    document.getElementById("stat-q").textContent = QUIZ.questions.length;
+    document.getElementById("stat-t").textContent = `${QUIZ.time_per_question}s`;
+    const totalSec = QUIZ.questions.length * QUIZ.time_per_question;
+    document.getElementById("stat-total").textContent =
+      totalSec >= 60 ? `${Math.ceil(totalSec / 60)} min` : `${totalSec}s`;
+
+    function startQuiz() {
+      currentIdx = 0;
+      userAnswers = [];
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearInterval(timerHandle);
+      selectedChoice = null;
+      nextBtn.disabled = true;
+
+      const q = QUIZ.questions[currentIdx];
+      const total = QUIZ.questions.length;
+      document.getElementById("progress-label").textContent = `Question ${currentIdx + 1} of ${total}`;
+      document.getElementById("progress-bar").style.width = `${((currentIdx + 1) / total) * 100}%`;
+      document.getElementById("question-text").textContent = q.question;
+      nextBtn.textContent = currentIdx === total - 1 ? "Finish Quiz" : "Next Question";
+
+      const box = document.getElementById("options-box");
+      box.innerHTML = "";
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        const keySpan = document.createElement("span");
+        keySpan.className = "opt-key";
+        keySpan.textContent = letters[idx] || String(idx + 1);
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = optText;
+        btn.append(keySpan, labelSpan);
+        btn.addEventListener("click", () => selectOption(idx, btn));
+        box.appendChild(btn);
+      });
+
+      secondsLeft = QUIZ.time_per_question;
+      updateTimerUI();
+      timerHandle = setInterval(() => {
+        secondsLeft -= 1;
+        updateTimerUI();
+        if (secondsLeft <= 0) {
+          recordAndAdvance(selectedChoice);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      timerBadge.textContent = `${Math.max(0, secondsLeft)}s`;
+      timerBadge.classList.toggle("urgent", secondsLeft <= 8);
+    }
+
+    function selectOption(idx, btn) {
+      selectedChoice = idx;
+      nextBtn.disabled = false;
+      document.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function recordAndAdvance(choice) {
+      clearInterval(timerHandle);
+      userAnswers.push(choice);
+      currentIdx += 1;
+      if (currentIdx < QUIZ.questions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      let correctCount = 0;
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+
+      QUIZ.questions.forEach((q, i) => {
+        const picked = userAnswers[i];
+        const isCorrect = picked === q.correct_index;
+        if (isCorrect) correctCount += 1;
+
+        const item = document.createElement("div");
+        item.className = "review-item";
+
+        const pill = document.createElement("span");
+        pill.className = isCorrect ? "pill-ok" : "pill-err";
+        pill.textContent = isCorrect ? "Correct" : (picked === null ? "Timed Out" : "Incorrect");
+
+        const title = document.createElement("p");
+        title.style.fontWeight = "600";
+        title.style.margin = "10px 0 6px";
+        title.textContent = `${i + 1}. ${q.question}`;
+
+        const yourAns = document.createElement("div");
+        yourAns.style.fontSize = "0.92rem";
+        yourAns.textContent = `Your answer: ${picked === null ? "No answer (time expired)" : q.options[picked]}`;
+
+        const rightAns = document.createElement("div");
+        rightAns.style.fontWeight = "600";
+        rightAns.style.fontSize = "0.92rem";
+        rightAns.textContent = `Correct answer: ${q.options[q.correct_index]}`;
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.textContent = `Explanation: ${q.explanation}`;
+
+        item.append(pill, title, yourAns, rightAns, exp);
+        reviewList.appendChild(item);
+      });
+
+      const pct = Math.round((correctCount / QUIZ.questions.length) * 100);
+      document.getElementById("score-heading").textContent =
+        `Score: ${correctCount} / ${QUIZ.questions.length} (${pct}%)`;
+      document.getElementById("score-summary").textContent =
+        "Review each question and explanation below.";
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startQuiz);
+    document.getElementById("retry-btn").addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", () => recordAndAdvance(selectedChoice));
+  </script>
+</body>
+</html>
