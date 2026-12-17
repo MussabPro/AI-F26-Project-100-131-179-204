@@ -1,0 +1,29 @@
+# Environment and secrets
+.env
+.env.local
+
+# Gmail OAuth credentials and session state
+credentials.json
+token.json
+authorized_token.json
+processed_ids.json
+
+# Local runtime storage (downloaded attachments and generated quizzes)
+downloads/
+quizzes/
+
+# Local developer notes and shareable archives
+NOTES.md
+*.zip
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# macOS / Editor files
+.DS_Store
+.vscode/
+.idea/
